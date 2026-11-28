@@ -35,12 +35,17 @@ void main() {
 	if (uP0.y > .002) {
 		vec2 s = q - uP1.xy;
 		float r = length(s), an = atan(s.y, s.x);
-		float f = fract(an / 6.2832 * 9. + log(max(r, .02)) * 1.6 - uP1.z);
+		float f = fract(an / 6.2832 * 7. + log(max(r, .02)) * 1.4 - uP1.z);
 		float d = abs(f - .5) * r * 6.;
-		float line = (1. - smoothstep(.0, .05 + r * .02, d)) * smoothstep(.05, .35, r) * smoothstep(2.6, 1.2, r);
+		float line = (1. - smoothstep(.12, .2 + r * .05, d)) * smoothstep(.05, .35, r) * smoothstep(2.6, 1.2, r);
+		// pásy jsou široké neonové stuhy (smoothstep .12–.2)
 		vec3 sc = mix(vec3(.6, .2, 1.), vec3(.1, .95, 1.), .5 + .5 * sin(an * 2. + t));
 		// spirála má vlastní jemný duhový lem
-		col += sc * line * uP0.y * 1.4 + vec3(1., .2, .6) * (1. - smoothstep(.0, .09 + r * .03, d)) * uP0.y * .15 * smoothstep(.05, .35, r);
+		// „rozbité“ obdélníky (glitch) podél pásů
+		vec2 cell = floor(uv * vec2(48., 64.));
+		float gb = step(.86, fract(sin(dot(cell, vec2(12.9, 78.2)) + floor(t * 8.)) * 43758.5)) * (1. - smoothstep(.0, .45, d));
+		col += sc * gb * uP0.y * .5;
+		col += sc * line * uP0.y * 1.1 + vec3(1., .2, .6) * (1. - smoothstep(.0, .09 + r * .03, d)) * uP0.y * .15 * smoothstep(.05, .35, r);
 	}
 	fragColor = TDOutputSwizzle(vec4(max(col, 0.), 1.));
 }

@@ -58,15 +58,17 @@ void main() {
 		oPos = vec4(p, 0., uF1.x * .9); oCol = vec4(col, a * uF1.y); return;
 	}
 	// směr jiskry: koule promítnutá do obrazu (prstenec = elipsa)
-	float z = r1 * 2. - 1., ph = r2 * 6.2832;
+	// ~110 paprsků na výbuch: body sdílejí směr svého paprsku → ostré dlouhé paprsky jako na videu
+	float ray = floor(r1 * 110.), sd = float(si) * 17.13;
+	float z = fract(sin(ray * 12.9898 + sd) * 43758.55) * 2. - 1., ph = fract(sin(ray * 78.233 + sd) * 24634.63) * 6.2832;
 	vec2 dir = sqrt(1. - z * z) * vec2(cos(ph), sin(ph)) * (.85 + .15 * z);
 	if (type > 1.5 && type < 2.5) dir = vec2(cos(ph), sin(ph) * .4);
 	float k = type > .5 && type < 1.5 ? 1.0 : 1.7;      // odpor vzduchu (vrba plachtí dlouho)
 	float gg = type > .5 && type < 1.5 ? g * 1.6 : g;
 	// každá jiskra je paprsek: body jsou rozložené i kousek do minulosti její dráhy → paprskovité stopy jako ve videu
-	float tail = pow(r4, 1.6) * .16;
+	float tail = pow(r4, 1.15) * .38;                   // dlouhý paprsek za hlavou jiskry
 	float tt = max(ta - tail, 0.);
-	float v0 = size * 1.9 * (.85 + .3 * fract(r3 * 7.3));
+	float v0 = size * 3.1 * (.9 + .2 * fract(sin(ray * 3.1 + sd) * 911.7));
 	float ek = exp(-k * tt);
 	vec2 p = burst + dir * v0 * (1. - ek) / k;
 	p.y -= gg * (tt / k - (1. - ek) / (k * k));
@@ -75,9 +77,9 @@ void main() {
 	float fade = 1. - smoothstep(L * .5, L, ta);
 	// barva: bílý záblesk → barva rachejtle → oranžovočervené dohasínání
 	vec3 c0 = type > .5 && type < 1.5 ? vec3(1., .72, .3) : hsv(hue + (r1 - .5) * .06, .78 * uF1.z, 1.);
-	col = mix(vec3(1., .97, .9), c0, smoothstep(0., .22, ta));
+	col = mix(vec3(1., .97, .85), c0, smoothstep(0., .22, ta) * (.35 + .65 * r4));   // hlava paprsku zlatobílá, konec v barvě
 	col = mix(col, vec3(1., .32, .08), smoothstep(L * .45, L, ta) * .75);
-	a = fade * bright * .55 * (1. + .8 * exp(-ta * 10.)) * (.6 + .4 * smoothstep(.0, .5, ta)) * (1. - r4 * .75);
+	a = fade * bright * .55 * (1. + .8 * exp(-ta * 10.)) * (.6 + .4 * smoothstep(.0, .5, ta)) * (1. - r4 * .55);
 	if (type > 2.5) a *= ta > L * .45 ? step(.55, fract(sin(ta * 37. + r1 * 91.) * 43.7)) * 2.2 : 1.;   // praskání
 	a *= 1. + uF0.z * step(.75, fract(sin(floor(uF0.x * 24.) + r2 * 77.) * 43.7)) * step(.6, ta) * 1.5;  // třpyt na hi-haty
 	sz = uF1.x * (1. + exp(-ta * 5.) * 1.2) * (1. - r4 * .5);
