@@ -296,3 +296,33 @@ def onCook(scriptOp):
 	setp(fin, 'vec0valuew', 1.78); setp(fin, 'vec1valuew', 1)
 	glow = bloom(Fw, fin, 1000, -250, "0.9")
 	mk(Fw, nullTOP, 'out1', 1600, -250, (glow,))
+
+# ───────────────────────── LOTOSY (koláž: kulaté okno, duhová zeď, lampiony, lotosy) ─────────────────────────
+def build_lotus(SH):
+	L = mk(SH, baseCOMP, 'lotus', -1100, -1200)
+	g = glsl(L, 'scene', 'lotus.glsl', 0, 0, ['uO0', 'uO1', 'uO2'], custom_res=True)
+	for n_, v_ in (('vec0valuey', .5), ('vec0valuez', .5), ('vec0valuew', 1.78), ('vec2valuex', 1)): setp(g, n_, v_)
+	glow = bloom(L, g, 200, 0, "0.35")
+	mk(L, nullTOP, 'out1', 800, 0, (glow,))
+
+# ───────────────────────── HVĚZDY (tunel z kopií 3D objektu media/stars.obj) ─────────────────────────
+def build_stars(SH):
+	St = mk(SH, baseCOMP, 'stars', -1100, -1350)
+	vd = textfile(St, 'mat_vert', GL + '/stars_vert.glsl', -400, -100)
+	pd = textfile(St, 'mat_pixel', GL + '/stars_pixel.glsl', -400, -220)
+	m = mk(St, glslMAT, 'mat', -200, -100); m.par.vdat = vd; m.par.pdat = pd
+	uniforms(m, ['uX0', 'uX1', 'uL0', 'uL1', 'uL2'])
+	for n_, v_ in (('vec0valuew', 8), ('vec1valuew', 1)): setp(m, n_, v_)
+	additive(m)
+	g = mk(St, geometryCOMP, 'geo', 0, -100)
+	for c in list(g.children): c.destroy()
+	f = g.create(fileinSOP, 'obj'); f.par.file = project.folder + '/media/stars.obj'; f.render = f.display = True
+	setp(g, 'instancing', True); setp(g, 'instancecountmode', 'manual'); setp(g, 'numinstances', 48)   # 6 kopií × 8 řad
+	g.par.material = m
+	cam = mk(St, cameraCOMP, 'cam', 0, -250); setp(cam, 'fov', 70); cam.par.tz = 2.5; setp(cam, 'near', .05); setp(cam, 'far', 100)
+	rend = mk(St, renderTOP, 'render', 200, -100)
+	rend.par.camera = cam.path; rend.par.geometry = 'geo'
+	res(rend, 'rgba16float'); black_bg(rend)
+	tr = trails(St, rend, 400, -100)
+	glow = bloom(St, tr, 1100, -100, "0.8")
+	mk(St, nullTOP, 'out1', 1700, -100, (glow,))
