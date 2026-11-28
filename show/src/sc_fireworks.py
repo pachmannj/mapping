@@ -49,7 +49,7 @@ def shell_array():
 	t = S.get('t', 0.0)
 	for i, s in enumerate(shells()):
 		age = t - s['t0']
-		alive = age < s['rise'] + (4.2 if s['type'] == 1 else 2.8)
+		alive = age < s['rise'] + (4.2 if s['type'] == 1 else (2.2 if s['type'] == 4 else 2.9))
 		a[0, i] = (s['x'], s['y'], age if alive else -1.0, s['rise'])
 		a[1, i] = (s['hue'], s['size'], s['type'], s['bright'])
 	return a
@@ -66,20 +66,31 @@ def update(A, dt, now):
 	pal = [0.0, .1, .93, .14, .6, .33, .78]
 	w = [1 + (1 - A['centroid']) * 2, 1.5 + (1 - A['centroid']), 1.2, 1, .6 + A['centroid'] * 2, .5 + A['centroid'], .7]
 	hue_c = (random.choices(pal, weights=w)[0] + random.uniform(-.03, .03)) % 1.0
-	rise_k = 1.0 / max(.7, min(1.5, tempo))
-	if on and A['kickHit'] and t - S.get('lastK', -9) > .22 / P('Wdensity'):
+	beat_s = 60.0 / A['bpm'] if (on and A['bpm']) else .55
+	# KOPÁK: raketa letí přesně jednu dobu → vybuchne na další úder (výbuch sedí do rytmu); s energií víc raket naráz
+	if on and A['kickHit'] and t - S.get('lastK', -9) > .2 / P('Wdensity'):
 		S['lastK'] = t
-		launch(t, size=(.45 + eS * .35 + A['kickHit'] * .25) * P('Wsize'), y=random.uniform(.1, .45 + eS * .35),
-			hue=hue_c, rise=random.uniform(.65, .95) * rise_k)
-	if on and A['snareHit'] > .5 and t - S.get('lastS', -9) > .6:
+		n = 1 + int(eS * 2.2 + A['kickHit'] * .6)
+		for j in range(n):
+			launch(t, size=(.55 + eS * .4 + A['kickHit'] * .3) * P('Wsize') * random.uniform(.8, 1.15),
+				y=random.uniform(.0, .45 + eS * .35), hue=hue_c if j == 0 else None,
+				rise=max(.35, min(.9, beat_s)) * random.uniform(.97, 1.03))
+		# zároveň okamžitá odezva: fontána zespodu (při hutné hudbě), aby kopák byl vidět hned
+		if B > .35 or eS > .55:
+			launch(t, typ=4, size=(.45 + eS * .3) * P('Wsize'), rise=.02, hue=hue_c, bright=.8)
+	# VIRBL: praskavý výbuch hned (bez stoupání), vysoko
+	if on and A['snareHit'] > .45 and t - S.get('lastS', -9) > .35:
 		S['lastS'] = t
-		launch(t, size=.32 * P('Wsize'), typ=3, y=random.uniform(.5, .8), rise=.45 * rise_k, hue=hue_c)
-	# drop → finále
+		launch(t, size=.42 * P('Wsize'), typ=3, y=random.uniform(.35, .85), rise=.04, hue=hue_c)
+	# DROP → finále
 	if on and eS - eL > .13 and eS > .45 and now - S.get('lastDrop', -99) > 10:
 		S['lastDrop'] = now; S['spiralT'] = 1.0
-		for j in range(6):
-			launch(t - j * .07, x=-1.2 + j * .48 + random.uniform(-.1, .1), size=(.7 + random.random() * .3) * P('Wsize'),
-				y=random.uniform(.35, .7), rise=random.uniform(.6, 1.1), hue=(hue_c + j * .13) % 1.0, typ=random.choice([0, 0, 1, 2]))
+		for j in range(7):
+			launch(t - j * .06, x=-1.35 + j * .45 + random.uniform(-.1, .1), size=(.8 + random.random() * .35) * P('Wsize'),
+				y=random.uniform(.25, .7), rise=max(.35, min(.9, beat_s)), hue=(hue_c + j * .13) % 1.0, typ=random.choice([0, 0, 1, 2]))
+	# spirála i během písničky: každých 16 dob při plné energii krátce projede (jako ve videu)
+	S['beats'] = S.get('beats', 0) + (1 if (on and A['kickHit']) else 0)
+	if on and A['kickHit'] and eS > .6 and S['beats'] % 16 == 0: S['spiralT'] = max(S.get('spiralT', 0.0), .7)
 	if not on and t - S.get('lastIdle', -9) > random.uniform(1.6, 3.2):
 		S['lastIdle'] = t; launch(t, size=.5 * P('Wsize'))
 	# spirála: drop ji zapne, pomalu dozní; při rozjeté písničce lehce doutná
@@ -90,7 +101,7 @@ def update(A, dt, now):
 	# do shaderů
 	f('shells').cook(force=True)
 	g = f('sim')
-	setv(g, 0, (t, .32, 0, 0))
+	setv(g, 0, (t, .32, lp('hat', A['hatEnv'] * on, dt, 30.0, 6.0), 0))
 	setv(g, 1, (P('Wspark'), P('Wbright'), 1.0, 0))
 	setv(f('trail'), 0, (min(.97, .86 + P('Wtrail') * .08 + B * .03), .0009, 0, 0))
 	fin = f('final'); asp = fin.width / max(1, fin.height)

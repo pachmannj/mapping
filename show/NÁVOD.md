@@ -85,11 +85,13 @@ sytost barev, měnění barev lilií, **Styl** (ASCII znaky / Písmena / Body �
 (znaky rostou s hlasitostí).
 
 ## Scéna Ohňostroj (klávesa 8)
-Rachejtle odpalované hudbou: **kopák** vystřelí rachejtli (velikost a výška podle energie a síly úderu, barva z palety
-ohňostroje — basy teplé, výšky studené), **virbl** pošle vysoko malou praskavou. Čtyři druhy: pivoňka, vrba (zlaté jiskry
-dlouho plachtí), prstenec, praskavá. Jiskry se počítají přesně ze vzorce (let s odporem vzduchu a gravitací), dlouhá expozice
-protáhne stopy, kouř nasvítí každý výbuch. **Drop** = finále: salva rachejtlí + neonová spirála s duhovým rozkladem barev,
-která pomalu dozní. V tichu občas vyletí osamělá rachejtle.
+Hustý ohňostroj jako na videu: velké překrývající se výbuchy, každá jiskra je paprsek se stopou, fontány zespodu,
+kouř nasvícený výbuchy, neonová spirála s duhovým rozkladem barev.
+- **Kopák**: raketa letí přesně jednu dobu → **vybuchne na další úder** (sedí do rytmu); s energií víc raket naráz.
+  Při hutné hudbě navíc hned vystřelí fontána zespodu (okamžitá odezva).
+- **Virbl**: praskavý výbuch hned, vysoko. **Hi-haty**: dohasínající jiskry se třpytí.
+- **Drop**: finále (salva 7 rachejtlí) + neonová spirála s duhovým rozkladem; při plné energii spirála projede i každých 16 dob.
+- Barvy z palety ohňostroje (basy teplé, výšky studené); čtyři druhy výbuchů + fontána. V tichu občas osamělá rachejtle.
 Záložka **Ohňostroj**: hustota odpalů, velikost výbuchů, velikost jisker, délka stop, kouř, neonová spirála, duhový rozklad, jas.
 
 ## Pro úpravy

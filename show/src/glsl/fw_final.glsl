@@ -30,7 +30,7 @@ void main() {
 		vec3 c = B.z > .5 && B.z < 1.5 ? vec3(1., .7, .3) : hsv(B.x, .65, 1.);
 		light += c * exp(-d * d / (r * r)) * exp(-ta * 1.1) * (1. + 1.5 * exp(-ta * 8.)) * B.w;
 	}
-	col += light * sm * sm * uP1.w * .22 + vec3(.02, .03, .07) * smoothstep(.2, -1., q.y) * sm * uP1.w;
+	col += light * (sm * sm * 1.4 + .04) * uP1.w * .45 + vec3(.02, .03, .07) * smoothstep(.2, -1., q.y) * sm * uP1.w;
 	// neonová spirála (logaritmická, 9 ramen), barva od fialové po tyrkysovou, na dropu
 	if (uP0.y > .002) {
 		vec2 s = q - uP1.xy;
