@@ -307,22 +307,22 @@ def build_lotus(SH):
 
 # ───────────────────────── HVĚZDY (tunel z kopií 3D objektu media/stars.obj) ─────────────────────────
 def build_stars(SH):
+	"""HVĚZDY: objekt stars.obj v původní poloze jako tekutý kov, přelévá se jako lávová lampa (sc_stars.py)"""
 	St = mk(SH, baseCOMP, 'stars', -1100, -1350)
 	vd = textfile(St, 'mat_vert', GL + '/stars_vert.glsl', -400, -100)
 	pd = textfile(St, 'mat_pixel', GL + '/stars_pixel.glsl', -400, -220)
 	m = mk(St, glslMAT, 'mat', -200, -100); m.par.vdat = vd; m.par.pdat = pd
-	uniforms(m, ['uX0', 'uX1', 'uL0', 'uL1', 'uL2'])
-	for n_, v_ in (('vec0valuew', 8), ('vec1valuew', 1)): setp(m, n_, v_)
-	additive(m)
+	uniforms(m, ['uX0', 'uX1', 'uM0'])
+	for n_, v_ in (('vec0valuey', .15), ('vec1valuex', .32)): setp(m, n_, v_)
+	setp(m, 'cullface', 'neither')
 	g = mk(St, geometryCOMP, 'geo', 0, -100)
 	for c in list(g.children): c.destroy()
 	f = g.create(fileinSOP, 'obj'); f.par.file = project.folder + '/media/stars.obj'; f.render = f.display = True
-	setp(g, 'instancing', True); setp(g, 'instancecountmode', 'manual'); setp(g, 'numinstances', 48)   # 6 kopií × 8 řad
 	g.par.material = m
-	cam = mk(St, cameraCOMP, 'cam', 0, -250); setp(cam, 'fov', 70); cam.par.tz = 2.5; setp(cam, 'near', .05); setp(cam, 'far', 100)
+	cam = mk(St, cameraCOMP, 'cam', 0, -250); setp(cam, 'viewanglemethod', 'horzfov'); setp(cam, 'fov', 75); cam.par.tz = 10.5
+	setp(cam, 'near', .1); setp(cam, 'far', 100)
 	rend = mk(St, renderTOP, 'render', 200, -100)
 	rend.par.camera = cam.path; rend.par.geometry = 'geo'
-	res(rend, 'rgba16float'); black_bg(rend)
-	tr = trails(St, rend, 400, -100)
-	glow = bloom(St, tr, 1100, -100, "0.8")
-	mk(St, nullTOP, 'out1', 1700, -100, (glow,))
+	res(rend, 'rgba16float'); black_bg(rend); setp(rend, 'antialias', 'aa4x')
+	glow = bloom(St, rend, 400, -100, "0.25")
+	mk(St, nullTOP, 'out1', 1000, -100, (glow,))

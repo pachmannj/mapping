@@ -179,8 +179,8 @@ pg = page('Lotosy')
 F(pg, 'Lbloom', 'Rozkvět lotosů', 1, 0, 1.5); F(pg, 'Llanterns', 'Rychlost lampionů', 1, 0, 3); F(pg, 'Lshimmer', 'Třpyt zdi', 1, 0, 2); F(pg, 'Lbright', 'Jas', 1, 0, 2)
 
 pg = page('Hvězdy')
-F(pg, 'Sspeed', 'Rychlost letu', 1, 0, 3); F(pg, 'Spunch', 'Nafouknutí na kopák', 1, 0, 2); F(pg, 'Swave', 'Vlnění', 1, 0, 2)
-F(pg, 'Strails', 'Stopy', 1, 0, 1.1); F(pg, 'Sbright', 'Jas', 1, 0, 3)
+F(pg, 'Sspeed', 'Rychlost přelévání', 1, 0, 3); F(pg, 'Swave', 'Síla přelévání a stékání', 1, 0, 3); F(pg, 'Spunch', 'Nadechnutí na kopák', 1, 0, 2)
+F(pg, 'Sbright', 'Záblesk světel na kopák', 1, 0, 3); F(pg, 'Sgold', 'Teplota kovu (stříbro → zlatavé)', 0, 0, 1)
 
 pg = page('Heat')
 F(pg, 'Hlife', 'Životnost bodů (s)', 1, 1, 25); F(pg, 'Hflow', 'Proudění', .701, 0, 3); F(pg, 'Hrise', 'Stoupání tepla', 0, 0, 3)

@@ -95,10 +95,11 @@ kouř nasvícený výbuchy, neonová spirála s duhovým rozkladem barev.
 Záložka **Ohňostroj**: hustota odpalů, velikost výbuchů, velikost jisker, délka stop, kouř, neonová spirála, duhový rozklad, jas.
 
 ## Scéna Hvězdy (nabídka Scéna → Hvězdy, v AUTO se střídá)
-Hustý neonový tunel ze 48 kopií 3D objektu `media/stars.obj` (6 v kruhu × 8 řad do hloubky), kterým kamera letí.
-Tempo a energie = rychlost letu (drop zrychlí), kopák kopie nafoukne a rozzáří, virbl tunel pootočí, každá kopie září
-a vlní se podle svého frekvenčního pásma, za vším se táhnou světelné stopy.
-Záložka **Hvězdy**: rychlost letu, nafouknutí na kopák, vlnění, stopy, jas.
+3D objekt `media/stars.obj` v původní poloze jako **tekutý kov** (chrom / stříbro): povrch se pomalu přelévá a stéká
+jako vosk v lávové lampě, kov odráží studiová světla. Bez kopií, bez kaleidoskopu, bez měnění barev.
+Energie a hutnost = rychlost a síla přelévání (v klidu skoro stojí), basy = velikost boulí, kopák = kov se „nadechne“
+a světla krátce rozjasní, dlouhé tóny = víc stékání.
+Záložka **Hvězdy**: rychlost přelévání, síla přelévání a stékání, nadechnutí na kopák, záblesk světel, teplota kovu (stříbro → zlatavé).
 
 ## Pro úpravy
 - Zdrojáky jsou ve `src/` (Python + GLSL), TouchDesigner je čte ze souborů a změny se projeví hned.

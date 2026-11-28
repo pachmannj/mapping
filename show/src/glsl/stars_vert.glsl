@@ -1,35 +1,32 @@
-// HVĚZDY — tunel z kopií 3D objektu (media/stars.obj): kopie stojí v kruzích po 6 a v řadách do hloubky, celý tunel
-// pluje ke kameře (rychlost podle tempa). Každá kopie poslouchá jedno frekvenční pásmo: podle něj září a vlní se
-// (vlna běží po objektu), kopák všechny nafoukne. Barvy neonové, každý kruh jiný odstín.
-uniform vec4 uX0;   // čas, posun tunelu, otáčení, počet řad
-uniform vec4 uX1;   // nafouknutí (kopák), síla vlnění, odstín, jas
-uniform vec4 uL0; uniform vec4 uL1; uniform vec4 uL2;
-out Vertex { vec3 col; float fog; } oV;
+// HVĚZDY — 3D objekt (media/stars.obj) v původní poloze jako tekutý kov: povrch se pomalu přelévá jako vosk v lávové
+// lampě (nízkofrekvenční 3D proudění, boule stoupají nahoru, kov stéká a odkapává dolů). Normály se přepočítají
+// z gradientu deformace, aby odlesky kovu sledovaly tvar. Hudba mění rychlost a sílu přelévání a kopák „nadechne“ kov.
+uniform vec4 uX0;   // čas proudění, síla přelévání, stékání dolů, nadechnutí (kopák)
+uniform vec4 uX1;   // měřítko boulí, -, -, -
+out Vertex { vec3 wp; vec3 wn; vec3 cam; } oV;
 
-float band(float i) {
-	i = clamp(i, 0., 11.);
-	vec4 v = i < 3.5 ? uL0 : (i < 7.5 ? uL1 : uL2);
-	float j = mod(i, 4.);
-	return j < .5 ? v.x : (j < 1.5 ? v.y : (j < 2.5 ? v.z : v.w));
+vec3 n3(vec3 p) {                                      // hladké vektorové pole (součet sinů)
+	return vec3(sin(p.y * 1.3 + sin(p.z * .9 + p.x * .7)), sin(p.z * 1.1 + sin(p.x * 1.2 + p.y * .5)), sin(p.x * 1.0 + sin(p.y * 1.4 - p.z * .6)));
 }
-vec3 hsv(float h, float s, float v) { return v * mix(vec3(1.), clamp(abs(mod(h * 6. + vec3(0., 4., 2.), 6.) - 3.) - 1., 0., 1.), s); }
-
+float field(vec3 p) {                                  // lávová lampa: boule stoupají (pole se posouvá nahoru)
+	float t = uX0.x;
+	vec3 q = p * uX1.x + vec3(0., -t * .35, t * .05);
+	vec3 w = n3(q * .8 + vec3(t * .07));
+	return dot(n3(q + w * .9), vec3(.45)) + .25 * sin(length(p.xy) * 1.2 - t * .6);
+}
 void main() {
-	float fi = float(TDInstanceID());
-	vec3 p = TDPos(), nm = TDNormal();
-	float ring = mod(fi, 6.), row = floor(fi / 6.);
-	float b = band(mod(fi * 5., 12.));
-	// vlna běží po objektu, síla podle pásma
-	p += nm * sin(p.x * 2.4 - uX0.x * 4. + fi * .7) * uX1.y * (.04 + b * .22);
-	p *= 1. + uX1.x * (.12 + b * .15);
-	// rozestavení: kruh 6 kopií kolem osy, řady do hloubky, tunel pluje ke kameře
-	float ang = ring * 1.0472 + row * .42 + uX0.z;
-	float c = cos(ang), s = sin(ang);
-	vec2 xy = mat2(c, -s, s, c) * p.xy * .2 + mat2(c, -s, s, c) * vec2(1.3, 0.);   // objekt je 10 jednotek široký → zmenšit
-	float L = max(uX0.w, 1.) * 3.;
-	float z = -mod(row * 3. - uX0.y, L) + 1.5;
-	vec4 wp = TDDeform(vec3(xy, p.z * .1 + z));
+	vec3 p = TDPos(), n = normalize(TDNormal());
+	float f = field(p);
+	float e = .08;
+	vec3 g = vec3(field(p + vec3(e, 0., 0.)) - f, field(p + vec3(0., e, 0.)) - f, field(p + vec3(0., 0., e)) - f) / e;
+	float amp = uX0.y * (1. + uX0.w * .6);
+	vec3 d = n * f * amp;
+	d.y -= uX0.z * pow(max(f, 0.), 2.) * .9;                 // kov stéká: kladné boule se protahují dolů
+	vec3 pp = p + d;
+	vec3 nn = normalize(n - (g - n * dot(g, n)) * amp * 1.4);   // normála podle sklonu deformace
+	vec4 wp = TDDeform(pp);
+	oV.wp = wp.xyz;
+	oV.wn = normalize(TDDeformNorm(nn));
+	oV.cam = uTDMats[TDCameraIndex()].camInverse[3].xyz;   // poloha kamery pro odrazy
 	gl_Position = TDWorldToProj(wp);
-	oV.fog = smoothstep(-L + 1.5, -L * .45, z) * smoothstep(.5, -2., z);   // nejbližší kopie plynule mizí
-	oV.col = hsv(uX1.z + ring * .07 + row * .045, .8, 1.) * (.2 + b * 1.4) * uX1.w;
 }
