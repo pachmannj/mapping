@@ -11,7 +11,7 @@ Audio-reaktivní projekce na průhledné plátno. Projekt: `DJ_Show.toe` (TouchD
 ## Klávesy (v okně TouchDesigneru / ovládání)
 | Klávesa | Akce |
 | --- | --- |
-| 1–7 | Krasohled / Vortex / Echoes / Heat / Křídla / Květ / Kytice |
+| 1–8 | Krasohled / Vortex / Echoes / Heat / Křídla / Květ / Kytice / Ohňostroj |
 | 0 | automatické střídání |
 | B | blackout (znovu = zpět) |
 | F | záblesk |
@@ -83,6 +83,14 @@ lilie mění barvy podle hudby (korálová ↔ růžová ↔ fialová), rozjezd 
 Záložka **Kytice**: **limit kývání** (jak daleko se smí květy ve větru vychýlit; 0 = stojí, 1 = výchozí), citlivost rozkvětu, vlna kopáku, hloubka ostrosti, pohyb kamery, velikost bodů, jas,
 sytost barev, měnění barev lilií, **Styl** (ASCII znaky / Písmena / Body — platí pro Kytici a Květ), velikost znaků
 (znaky rostou s hlasitostí).
+
+## Scéna Ohňostroj (klávesa 8)
+Rachejtle odpalované hudbou: **kopák** vystřelí rachejtli (velikost a výška podle energie a síly úderu, barva z palety
+ohňostroje — basy teplé, výšky studené), **virbl** pošle vysoko malou praskavou. Čtyři druhy: pivoňka, vrba (zlaté jiskry
+dlouho plachtí), prstenec, praskavá. Jiskry se počítají přesně ze vzorce (let s odporem vzduchu a gravitací), dlouhá expozice
+protáhne stopy, kouř nasvítí každý výbuch. **Drop** = finále: salva rachejtlí + neonová spirála s duhovým rozkladem barev,
+která pomalu dozní. V tichu občas vyletí osamělá rachejtle.
+Záložka **Ohňostroj**: hustota odpalů, velikost výbuchů, velikost jisker, délka stop, kouř, neonová spirála, duhový rozklad, jas.
 
 ## Pro úpravy
 - Zdrojáky jsou ve `src/` (Python + GLSL), TouchDesigner je čte ze souborů a změny se projeví hned.

@@ -265,3 +265,34 @@ def build_kytice(SH):
 	for n_, v_ in (('vec0valuex', 9), ('vec0valuey', 0), ('vec0valuez', 1.6), ('vec1valuez', 1)): setp(asc, n_, v_)
 	glow = bloom(Q, asc, 1200, -300, "0.7")
 	mk(Q, nullTOP, 'out1', 1800, -300, (glow,))
+
+# ───────────────────────── OHŇOSTROJ ─────────────────────────
+def build_fireworks(SH):
+	Fw = mk(SH, baseCOMP, 'fireworks', -1100, -1050)
+	# parametry 16 rachejtlí jako textura 16×2 (plní ji sc_fireworks.shell_array)
+	cb = mk(Fw, textDAT, 'shells_cb', -900, 200)
+	cb.text = """# parametry rachejtlí z modulu scény → textura 16×2 (rgba32float)
+def onCook(scriptOp):
+	scriptOp.copyNumpyArray(op('/project1/show/sc_fireworks').module.shell_array())
+	return
+"""
+	sh = mk(Fw, scriptTOP, 'shells', -700, 200); sh.par.callbacks = cb; setp(sh, 'format', 'rgba32float')
+	sim = glsl(Fw, 'sim', 'fw_sim.glsl', -500, 0, ['uF0', 'uF1'], (sh,), fmt='rgba16float')
+	custom_res(sim, 512, 128); setp(sim, 'numcolorbufs', 2)               # 65 tisíc jisker (16 rachejtlí × 4 096)
+	setp(sim, 'vec0valuey', .32); setp(sim, 'vec1valuex', 1); setp(sim, 'vec1valuey', 1); setp(sim, 'vec1valuez', 1)
+	col = mk(Fw, renderselectTOP, 'col', -300, -100); col.par.top = sim; setp(col, 'bufferindex', 1); setp(col, 'format', 'rgba16float')
+	m = instmat(Fw, 'mat', sim, col, -100, -250)
+	instgeo(Fw, 'geo', m, 512 * 128, 100, -250)
+	cam = mk(Fw, cameraCOMP, 'cam', 100, -400); setp(cam, 'projection', 'ortho'); setp(cam, 'orthowidth', 2 * 16 / 9); cam.par.tz = 5
+	rend = mk(Fw, renderTOP, 'render', 300, -250)
+	rend.par.camera = cam.path; rend.par.geometry = 'geo'
+	res(rend, 'rgba16float'); black_bg(rend)
+	z = mk(Fw, constantTOP, 'trail_zero', 300, -450); setp(z, 'format', 'rgba16float'); res(z)
+	for n in ('colorr', 'colorg', 'colorb'): setp(z, n, 0)
+	tfb = mk(Fw, feedbackTOP, 'trail_fb', 500, -450, (z,))
+	tr = glsl(Fw, 'trail', 'fw_trail.glsl', 600, -250, ['uT0'], (tfb, rend), custom_res=True)
+	tfb.par.top = tr; setp(tr, 'vec0valuex', .9)
+	fin = glsl(Fw, 'final', 'fw_final.glsl', 800, -250, ['uP0', 'uP1'], (tr, sh), custom_res=True)
+	setp(fin, 'vec0valuew', 1.78); setp(fin, 'vec1valuew', 1)
+	glow = bloom(Fw, fin, 1000, -250, "0.9")
+	mk(Fw, nullTOP, 'out1', 1600, -250, (glow,))

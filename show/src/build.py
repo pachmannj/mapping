@@ -5,7 +5,7 @@ import os
 
 SRC = 'src'                     # relativní cesty vůči složce projektu → složku show jde přesunout / zkopírovat
 GL = SRC + '/glsl'
-SCENES = ['krasohled', 'vortex', 'echoes', 'heat', 'bird', 'flower', 'bouquet']
+SCENES = ['krasohled', 'vortex', 'echoes', 'heat', 'bird', 'flower', 'bouquet', 'fireworks']
 RES = "op('/project1/show').par.Resw", "op('/project1/show').par.Resh"
 LOG = []
 
@@ -84,7 +84,7 @@ def XY(pg, name, label, d):
 	return ps
 
 pg = page('Show')
-M(pg, 'Scene', 'Scéna', ['auto'] + SCENES, ['AUTO (střídá se)', 'Krasohled', 'Vortex', 'Echoes', 'Heat', 'Křídla', 'Květ', 'Kytice'], 'auto')
+M(pg, 'Scene', 'Scéna', ['auto'] + SCENES, ['AUTO (střídá se)', 'Krasohled', 'Vortex', 'Echoes', 'Heat', 'Křídla', 'Květ', 'Kytice', 'Ohňostroj'], 'auto')
 p = pg.appendStr('Autoscenes', label='Auto: pořadí scén')[0]; p.default = p.val = ' '.join(SCENES)
 I(pg, 'Autobars', 'Auto: změna po taktech', 16, 4, 64)
 F(pg, 'Autotime', 'Auto: změna bez beatu (s)', 45, 10, 180)
@@ -170,6 +170,11 @@ F(pg, 'Qdof', 'Hloubka ostrosti (rozmazání)', 1, 0, 2); F(pg, 'Qcam', 'Let kam
 F(pg, 'Qinflate', 'Nafouknutí dlouhým tónem', 1, 0, 2); F(pg, 'Qlean', 'Náklon v rytmu', 0, 0, 2); F(pg, 'Qspin', 'Otáčení kytice', 1, 0, 3); F(pg, 'Qsize', 'Velikost bodů (px)', 1.12, .5, 3)
 F(pg, 'Qbright', 'Jas', 1, 0, 3); F(pg, 'Qcolor', 'Sytost barev', 1, 0, 1.5); F(pg, 'Qhue', 'Měnění barev lilií', 1.948, 0, 2)
 
+pg = page('Ohňostroj')
+F(pg, 'Wdensity', 'Hustota odpalů', 1, .3, 3); F(pg, 'Wsize', 'Velikost výbuchů', 1, .3, 2); F(pg, 'Wspark', 'Velikost jisker (px)', 1.6, .5, 4)
+F(pg, 'Wtrail', 'Délka stop (expozice)', 1, 0, 1.4); F(pg, 'Wsmoke', 'Kouř', 1, 0, 2); F(pg, 'Wspiral', 'Neonová spirála (drop)', 1, 0, 2)
+F(pg, 'Wchroma', 'Duhový rozklad barev', 1, 0, 3); F(pg, 'Wbright', 'Jas', 1, 0, 3)
+
 pg = page('Heat')
 F(pg, 'Hlife', 'Životnost bodů (s)', 1, 1, 25); F(pg, 'Hflow', 'Proudění', .701, 0, 3); F(pg, 'Hrise', 'Stoupání tepla', 0, 0, 3)
 F(pg, 'Hrows', 'Řad cihel', 100, 10, 100); F(pg, 'Hsize', 'Velikost bodů (px)', 2.384, .5, 6); F(pg, 'Hbright', 'Jas', 2.634, 0, 4)
@@ -241,8 +246,8 @@ def onKey(dat, keyInfo):
 	if f.get('ctrl') or f.get('alt') or f.get('cmd'): return
 	c = str(f.get('character', getattr(keyInfo, 'character', '')) or '').lower()
 	S = parent(); E = op('engine').module
-	scenes = ['auto', 'krasohled', 'vortex', 'echoes', 'heat', 'bird', 'flower', 'bouquet']
-	if c in '01234567' and c: S.par.Scene = scenes[int(c)]
+	scenes = ['auto', 'krasohled', 'vortex', 'echoes', 'heat', 'bird', 'flower', 'bouquet', 'fireworks']
+	if c in '012345678' and c: S.par.Scene = scenes[int(c)]
 	elif c == 'b': S.par.Blackout = not S.par.Blackout
 	elif c == 's': S.par.Strobe = not S.par.Strobe
 	elif c == 'f': E.flash()
@@ -261,7 +266,7 @@ expr(cam, 'device', "parent().par.Cameradevice")
 # ─────────────── scény (src/build_scenes.py) ───────────────
 exec(open(SRC + '/build_scenes.py', encoding='utf-8').read())
 SKIP = globals().get('SKIP_SCENES', ())                         # ladění: scény, které se mají vynechat
-for nm, fn in (('krasohled', build_krasohled), ('vortex', build_vortex), ('echoes', build_echoes), ('heat', build_heat), ('bird', build_bird), ('flower', build_flower), ('bouquet', build_kytice)):
+for nm, fn in (('krasohled', build_krasohled), ('vortex', build_vortex), ('echoes', build_echoes), ('heat', build_heat), ('bird', build_bird), ('flower', build_flower), ('bouquet', build_kytice), ('fireworks', build_fireworks)):
 	if nm in SKIP:
 		X = mk(SH, baseCOMP, nm, -1100, 0); mk(X, constantTOP, 'out1', 0, 0)
 	else: fn(SH)
