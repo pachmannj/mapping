@@ -100,7 +100,7 @@ pg = page('Audio')
 M(pg, 'Source', 'Zdroj zvuku', ['file', 'live', 'mac'], ['Demo soubory (složka music)', 'Živý vstup (linka z mixu)', 'Zvuk z Macu (Spotify přes BlackHole)'], 'file')
 p = pg.appendStrMenu('Inputdevice', label='Vstupní zařízení')[0]; p.menuSource = "op('./a_live').par.device"; p.default = p.val = 'default'
 F(pg, 'Gain', 'Zesílení vstupu', 1, 0, 8)
-p = pg.appendFolder('Musicfolder', label='Složka s hudbou (prázdné = ../music)')[0]; p.default = p.val = ''
+p = pg.appendFolder('Musicfolder', label='Složka s hudbou (prázdné = ../music, bez hudby ukázka)')[0]; p.default = p.val = ''
 I(pg, 'Track', 'Skladba č.', 0, 0, 20)
 PU(pg, 'Next', 'Další skladba  [N]')
 F(pg, 'Volume', 'Hlasitost odposlechu', .8, 0, 1)
@@ -195,7 +195,7 @@ SH.par.Autoscenes = ' '.join([n for n in SH.par.Autoscenes.eval().split() if n i
 
 # ─────────────── zvuk ───────────────
 pl = mk(SH, folderDAT, 'playlist', -1400, 600)
-expr(pl, 'rootfolder', "parent().par.Musicfolder or tdu.expandPath(project.folder + '/../music')")
+expr(pl, 'rootfolder', "op('engine').module.music_folder()")                # prázdná složka music → ukázková skladba media/demo
 setp(pl, 'allextensions', False); setp(pl, 'audioextensions', True)
 af = mk(SH, audiofileinCHOP, 'a_file', -1400, 450)
 expr(af, 'file', "op('playlist')[int(parent().par.Track) % max(1, op('playlist').numRows - 1) + 1, 'path'] if op('playlist').numRows > 1 else ''")

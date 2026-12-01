@@ -23,7 +23,7 @@ git clone https://github.com/pachmannj/mapping.git
 
 1. Nainstaluj [TouchDesigner](https://derivative.ca/download) 2025.33230+.
 2. Otevři `show/DJ_Show.toe`. Otevře se okno **DJ SHOW – ovládání**.
-3. Bez zvuku z mixu: nahraj pár skladeb do `music/`, show je přehraje a vizuály na ně reagují.
+3. Hned po stažení hraje vlastní ukázková skladba `show/media/demo/demo_beat.wav` a vizuály na ni reagují. Vlastní hudbu nahraj do `music/`, show pak přehrává ji.
 4. Výstup na projektor: klávesa **O**. Mapování: klávesa **T** a záložka Mapping (viz `show/NÁVOD.md`).
 
 ## Média
@@ -31,4 +31,4 @@ git clone https://github.com/pachmannj/mapping.git
 
 ## Poznámky
 - Výstup je 1280×720 (omezení licence Non-Commercial), projektor si obraz zvětší.
-- Projekt obsahuje komponentu TDMCP (MCP server pro AI asistenty). Funguje jen na localhostu a na show nemá vliv.
+- Komponenta TDMCP (MCP server pro AI asistenty) se načítá z `show/tdmcp/TDMCP.tox`, který v repu není (stáhni z github.com/TouchDesigner/TDMCP/releases). Bez něj TD ukáže u `/project1/TDMCP` chybějící soubor, na show to nemá vliv.

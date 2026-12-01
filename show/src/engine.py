@@ -238,7 +238,9 @@ def devices(now):
 	key = (mon, P('Outputdevice'))
 	if key != D.get('okey'):
 		D['okey'] = key; D['oT'] = now; D['ofb'] = False
-		O('a_out').par.device = P('Outputdevice'); reinit('a_out', mon)
+		dev = P('Outputdevice')
+		if dev not in O('a_out').par.device.menuNames: dev = 'default'      # uložené zařízení na tomhle počítači není (jiný Mac, odpojená sluchátka)
+		O('a_out').par.device = dev; reinit('a_out', mon)
 	elif mon and now - D.get('oT', 0) > 5 and O('a_out').warnings():
 		D['oT'] = now; o = O('a_out')
 		if P('Outputdevice') == 'default' and not D['ofb']:    # „default“ se nepřipojil → první skutečné zařízení
@@ -276,6 +278,17 @@ def step():
 # ─────────────────────────── MAPOVÁNÍ: ULOŽIT / NAČÍST ───────────────────────────
 MAPPARS = ['Pintl', 'Pintr', 'Pinbl', 'Pinbr', 'Maskl', 'Maskr', 'Maskt', 'Maskb', 'Feather', 'Fliph', 'Flipv', 'Blackcrush', 'Master',
            'Prevtl', 'Prevtr', 'Prevbl', 'Prevbr']
+
+def music_folder():
+	"""složka s hudbou: nastavená v parametru, jinak ../music; když v ní nic není (čerstvě stažené repo), vlastní ukázková skladba media/demo"""
+	f = str(P('Musicfolder')).strip()
+	if f: return f
+	m = project.folder + '/../music'
+	ext = ('.wav', '.mp3', '.aif', '.aiff', '.flac', '.ogg', '.m4a')
+	try:
+		if any(n.lower().endswith(ext) for n in os.listdir(m)): return tdu.expandPath(m)
+	except OSError: pass
+	return project.folder + '/media/demo'
 
 def map_file():
 	f = str(P('Mapfile')).strip()

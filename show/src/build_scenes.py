@@ -317,7 +317,7 @@ def build_stars(SH):
 	setp(m, 'cullface', 'neither')
 	g = mk(St, geometryCOMP, 'geo', 0, -100)
 	for c in list(g.children): c.destroy()
-	f = g.create(fileinSOP, 'obj'); f.par.file = project.folder + '/media/stars.obj'; f.render = f.display = True
+	f = g.create(fileinSOP, 'obj'); f.par.file = 'media/stars.obj'   # relativně → funguje i v jiné složce / na jiném počítači; f.render = f.display = True
 	g.par.material = m
 	cam = mk(St, cameraCOMP, 'cam', 0, -250); setp(cam, 'viewanglemethod', 'horzfov'); setp(cam, 'fov', 75); cam.par.tz = 10.5
 	setp(cam, 'near', .1); setp(cam, 'far', 100)
